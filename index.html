@@ -10,6 +10,7 @@ body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#172033}
 header{background:#142d4e;color:white;padding:20px}
 header h2{margin:0;font-size:22px}
 header p{margin:6px 0 0;color:#cbd5e1;font-size:13px}
+#logoutBtn{margin-top:12px;padding:9px 14px;border:0;border-radius:7px;cursor:pointer;background:#fff;color:#142d4e}
 nav{display:flex;gap:8px;overflow-x:auto;background:white;padding:12px}
 nav button{border:0;background:#edf1f7;padding:11px 14px;border-radius:8px;white-space:nowrap;cursor:pointer}
 nav button.active{background:#142d4e;color:white}
@@ -28,311 +29,110 @@ label{font-size:13px;font-weight:bold}
 .field{display:flex;flex-direction:column;gap:6px}
 .wide{grid-column:span 2}
 .primary{background:#142d4e;color:white;border:0;padding:13px;border-radius:8px;cursor:pointer}
+.primary:disabled{opacity:.6;cursor:wait}
 table{width:100%;border-collapse:collapse;background:white;min-width:650px}
 th,td{padding:12px;border-bottom:1px solid #eee;text-align:left;font-size:13px}
 th{background:#edf1f7}
 .table-wrap{overflow-x:auto;margin-top:15px;border-radius:10px}
 .search{margin:12px 0}
-.tag{padding:5px 8px;border-radius:20px;background:#edf1f7;font-size:11px}
-.danger{background:#fee2e2;color:#991b1b;border:0;padding:7px;border-radius:6px}
+#loginBox{max-width:400px;margin:50px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 2px 10px #ddd}
+#loginBox h2{margin-top:0;color:#142d4e}
+#loginMessage{font-size:13px;color:#b91c1c;overflow-wrap:anywhere}
 @media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:480px){form{grid-template-columns:1fr}.wide,textarea{grid-column:span 1}}
 </style>
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div id="loginBox" style="max-width:400px;margin:50px auto;padding:25px;background:white;border-radius:12px;box-shadow:0 2px 10px #ddd">
-<h2>Trusted Shopping TS</h2>
-<h3>Login to Continue</h3>
-<input id="loginEmail" type="email" placeholder="Email Address" style="width:100%;padding:12px;margin:8px 0">
-<input id="loginPassword" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0">
-<button onclick="loginUser()" style="width:100%;padding:13px;background:#142d4e;color:white;border:0;border-radius:8px">Login</button>
-<p id="loginMessage"></p>
+
+<div id="loginBox">
+  <h2>Trusted Shopping TS</h2>
+  <h3>Login to Continue</h3>
+  <form id="loginForm" style="display:block;padding:0;box-shadow:none">
+    <input id="loginEmail" type="email" placeholder="Email Address" autocomplete="username" required style="margin:8px 0">
+    <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required style="margin:8px 0">
+    <button class="primary" type="submit" style="width:100%;margin-top:8px">Login</button>
+  </form>
+  <p id="loginMessage"></p>
 </div>
-<header>
-<h2>TRUSTED SHOPPING TS</h2>
-<p>Order & Parcel Management System</p>
+
+<header id="appHeader" style="display:none">
+  <h2>TRUSTED SHOPPING TS</h2>
+  <p>Order &amp; Parcel Management System</p>
+  <button id="logoutBtn" type="button">Logout</button>
 </header>
 
-<nav>
-<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
-<button onclick="showPage('add',this)">+ New Order</button>
-<button onclick="showPage('orders',this)">All Orders</button>
-<button onclick="showPage('accounts',this)">Accounts</button>
+<nav id="appNav" style="display:none">
+  <button class="active" type="button" onclick="showPage('dashboard',this)">Dashboard</button>
+  <button type="button" onclick="showPage('add',this)">+ New Order</button>
+  <button type="button" onclick="showPage('orders',this)">All Orders</button>
+  <button type="button" onclick="showPage('accounts',this)">Accounts</button>
 </nav>
 
-<main>
-<section id="dashboard" class="active">
-<h3>Business Dashboard</h3>
-<div class="cards">
-<div class="card"><p>Total Orders</p><h2 id="total">0</h2></div>
-<div class="card"><p>Delivered</p><h2 id="delivered">0</h2></div>
-<div class="card"><p>Pending</p><h2 id="pending">0</h2></div>
-<div class="card"><p>Returned</p><h2 id="returned">0</h2></div>
-</div>
-<h3>Recent Orders</h3>
-<div class="table-wrap"><table>
-<thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
-<tbody id="recent"></tbody>
-</table></div>
-</section>
+<main id="appMain" style="display:none">
+  <section id="dashboard" class="active">
+    <h3>Business Dashboard</h3>
+    <div class="cards">
+      <div class="card"><p>Total Orders</p><h2 id="total">0</h2></div>
+      <div class="card"><p>Delivered</p><h2 id="delivered">0</h2></div>
+      <div class="card"><p>Pending</p><h2 id="pending">0</h2></div>
+      <div class="card"><p>Returned</p><h2 id="returned">0</h2></div>
+    </div>
+    <h3>Recent Orders</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody id="recent"></tbody>
+    </table></div>
+  </section>
 
-<section id="add">
-<h3>Add New Order</h3>
-<form id="orderForm">
-<div class="field"><label>Customer Name</label><input id="customer" required></div>
-<div class="field"><label>Phone Number</label><input id="phone" required></div>
-<div class="field wide"><label>Full Address</label><textarea id="address" required></textarea></div>
-<div class="field"><label>Product Name</label><input id="product" required></div>
-<div class="field"><label>Quantity</label><input id="quantity" type="number" min="1" value="1" required></div>
-<div class="field"><label>Product Price (৳)</label><input id="price" type="number" min="0" value="0" required></div>
-<div class="field"><label>Delivery Charge (৳)</label><input id="charge" type="number" min="0" value="0"></div>
-<div class="field"><label>Advance Payment (৳)</label><input id="advance" type="number" min="0" value="0"></div>
-<div class="field"><label>Parcel Status</label>
-<select id="status"><option>New Order</option><option>Confirmed</option><option>Processing</option><option>Parcel Sent</option><option>Delivered</option><option>Returned</option><option>Cancelled</option></select></div>
-<div class="field"><label>Payment Status</label>
-<select id="payment"><option>Unpaid</option><option>Partial</option><option>Paid</option></select></div>
-<button class="primary wide" type="submit">Save Order</button>
-</form>
-</section>
+  <section id="add">
+    <h3>Add New Order</h3>
+    <form id="orderForm">
+      <div class="field"><label for="customer">Customer Name</label><input id="customer" required></div>
+      <div class="field"><label for="phone">Phone Number</label><input id="phone" required></div>
+      <div class="field wide"><label for="address">Full Address</label><textarea id="address" required></textarea></div>
+      <div class="field"><label for="product">Product Name</label><input id="product" required></div>
+      <div class="field"><label for="quantity">Quantity</label><input id="quantity" type="number" min="1" value="1" required></div>
+      <div class="field"><label for="price">Product Price (৳)</label><input id="price" type="number" min="0" value="0" required></div>
+      <div class="field"><label for="charge">Delivery Charge (৳)</label><input id="charge" type="number" min="0" value="0"></div>
+      <div class="field"><label for="advance">Advance Payment (৳)</label><input id="advance" type="number" min="0" value="0"></div>
+      <div class="field"><label for="status">Parcel Status</label>
+        <select id="status">
+          <option>New Order</option><option>Confirmed</option><option>Processing</option>
+          <option>Parcel Sent</option><option>Delivered</option><option>Returned</option><option>Cancelled</option>
+        </select>
+      </div>
+      <div class="field"><label for="payment">Payment Status</label>
+        <select id="payment"><option>Unpaid</option><option>Partial</option><option>Paid</option></select>
+      </div>
+      <button class="primary wide" id="saveOrderBtn" type="submit">Save Order</button>
+    </form>
+  </section>
 
-<section id="orders">
-<h3>All Orders</h3>
-<input class="search" id="search" placeholder="Search by customer, phone or order ID..." oninput="render()">
-<div class="table-wrap"><table>
-<thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Product</th><th>Total</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="orderList"></tbody>
-</table></div>
-</section>
+  <section id="orders">
+    <h3>All Orders</h3>
+    <input class="search" id="search" placeholder="Search by customer, phone or order ID..." oninput="render()">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Product</th><th>Total</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="orderList"></tbody>
+    </table></div>
+  </section>
 
-<section id="accounts">
-<h3>Accounts Summary</h3>
-<div class="cards">
-<div class="card"><p>Total Sales</p><h2 id="sales">৳0</h2></div>
-<div class="card"><p>Advance Received</p><h2 id="received">৳0</h2></div>
-<div class="card"><p>Total Due</p><h2 id="due">৳0</h2></div>
-</div>
-<p style="color:#64748b;font-size:13px;margin-top:15px">Sales figures include all orders. Returned and cancelled orders should be excluded from final business accounts.</p>
-</section>
+  <section id="accounts">
+    <h3>Accounts Summary</h3>
+    <div class="cards">
+      <div class="card"><p>Total Sales</p><h2 id="sales">৳0</h2></div>
+      <div class="card"><p>Advance Received</p><h2 id="received">৳0</h2></div>
+      <div class="card"><p>Total Due</p><h2 id="due">৳0</h2></div>
+    </div>
+    <p style="color:#64748b;font-size:13px;margin-top:15px">Sales figures include all orders. Returned and cancelled orders are excluded from this summary.</p>
+  </section>
 </main>
 
 <script>
-let orders=JSON.parse(localStorage.getItem('trustedOrders')||'[]');
+'use strict';
 
-function save(){
- localStorage.setItem('trustedOrders',JSON.stringify(orders));
- update();
-}
-function showPage(id,btn){
- document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- btn.classList.add('active');
- if(id==='orders')render();
-}
-document.getElementById('orderForm').addEventListener('submit',function(e){
- e.preventDefault();
- let q=Number(quantity.value),p=Number(price.value),c=Number(charge.value),a=Number(advance.value);
- let total=q*p+c;
- if(a>total){alert('Advance cannot exceed total amount');return;}
- orders.unshift({
- id:'TS-'+String(Date.now()).slice(-7),
- customer:customer.value,phone:phone.value,address:address.value,
- product:product.value,quantity:q,price:p,charge:c,
- advance:a,total:total,due:total-a,
- status:status.value,payment:payment.value,date:new Date().toLocaleDateString()
- });
- save();
- this.reset();
- alert('Order saved successfully!');
- showPage('orders',document.querySelectorAll('nav button')[2]);
-});
-function render(){
- let term=(document.getElementById('search')?.value||'').toLowerCase();
- let filtered=orders.filter(o=>(o.id+o.customer+o.phone).toLowerCase().includes(term));
- document.getElementById('orderList').innerHTML=filtered.map(o=>`
- <tr><td>${o.id}</td><td>${escapeHTML(o.customer)}</td><td>${escapeHTML(o.phone)}</td>
- <td>${escapeHTML(o.product)}</td><td>৳${o.total}</td><td>৳${o.due}</td>
- <td><select onchange="changeStatus('${o.id}',this.value)">
- ${['New Order','Confirmed','Processing','Parcel Sent','Delivered','Returned','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
- </select></td><td><button class="danger" onclick="removeOrder('${o.id}')">Delete</button></td></tr>
- `).join('');
-}
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function changeStatus(id,s){
- let o=orders.find(x=>x.id===id);if(o){o.status=s;save();}
-}
-function removeOrder(id){
- if(confirm('Delete this order?')){orders=orders.filter(o=>o.id!==id);save();}
-}
-function update(){
- document.getElementById('total').textContent=orders.length;
- document.getElementById('delivered').textContent=orders.filter(o=>o.status==='Delivered').length;
- document.getElementById('pending').textContent=orders.filter(o=>!['Delivered','Returned','Cancelled'].includes(o.status)).length;
- document.getElementById('returned').textContent=orders.filter(o=>o.status==='Returned').length;
- document.getElementById('recent').innerHTML=orders.slice(0,5).map(o=>`<tr><td>${o.id}</td><td>${escapeHTML(o.customer)}</td><td>৳${o.total}</td><td>${o.status}</td></tr>`).join('');
- let valid=orders.filter(o=>!['Returned','Cancelled'].includes(o.status));
- document.getElementById('sales').textContent='৳'+valid.reduce((a,o)=>a+o.total,0);
- document.getElementById('received').textContent='৳'+valid.reduce((a,o)=>a+o.advance,0);
- document.getElementById('due').textContent='৳'+valid.reduce((a,o)=>a+o.due,0);
- render();
-}
-update();
-// SUPABASE CONNECTION
-const db = window.supabase.createClient(
-  'https://tflucnqnnvnyjsfklztz.supabase.co',
-  'sb_publishable_MjFzu2wqJTmTaH58f6fQew_yTjT0J4v'
-);
-
-let currentUser = null;
-
-// Hide dashboard until login
-document.querySelector('header').style.display = 'none';
-document.querySelector('nav').style.display = 'none';
-document.querySelector('main').style.display = 'none';
-
-// Login function
-async function loginUser() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-
-  const msg = document.getElementById('loginMessage');
-  msg.textContent = 'Logging in...';
-
-  const { error } = await db.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    msg.textContent = error.message;
-  }
-}
-
-// Load orders from Supabase
-async function loadOrders() {
-  const { data, error } = await db
-    .from('orders')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    alert('Orders loading error: ' + error.message);
-    return;
-  }
-
-  orders = data.map(o => ({
-    id: o.order_no,
-    customer: o.customer_name,
-    phone: o.phone,
-    address: o.address,
-    product: o.product_name,
-    quantity: Number(o.quantity),
-    price: Number(o.product_price),
-    charge: Number(o.delivery_charge),
-    advance: Number(o.advance_payment),
-    total: Number(o.total_amount),
-    due: Number(o.total_amount) - Number(o.advance_payment),
-    status: o.parcel_status,
-    payment: o.payment_status,
-    date: o.created_at
-  }));
-
-  update();
-}
-
-// Save order to Supabase
-window.save = async function() {
-  update();
-};
-
-// Replace order form submission
-document.getElementById('orderForm').addEventListener('submit', async function(e) {
-  e.preventDefault();
-  e.stopImmediatePropagation();
-
-  const q = Number(document.getElementById('quantity').value);
-  const p = Number(document.getElementById('price').value);
-  const c = Number(document.getElementById('charge').value);
-  const a = Number(document.getElementById('advance').value);
-  const total = q * p + c;
-
-  if (a > total) {
-    alert('Advance cannot exceed total amount');
-    return;
-  }
-
-  const orderNo = 'TS-' + Date.now().toString().slice(-7);
-
-  const { error } = await db.from('orders').insert({
-    order_no: orderNo,
-    customer_name: document.getElementById('customer').value,
-    phone: document.getElementById('phone').value,
-    address: document.getElementById('address').value,
-    product_name: document.getElementById('product').value,
-    quantity: q,
-    product_price: p,
-    delivery_charge: c,
-    advance_payment: a,
-    total_amount: total,
-    payment_status: document.getElementById('payment').value,
-    parcel_status: document.getElementById('status').value
-  });
-
-  if (error) {
-    alert('Save error: ' + error.message);
-    return;
-  }
-
-  this.reset();
-  alert('Order saved successfully!');
-  await loadOrders();
-  showPage('orders', document.querySelectorAll('nav button')[2]);
-});
-
-// Update parcel status
-window.changeStatus = async function(id, status) {
-  const { error } = await db
-    .from('orders')
-    .update({ parcel_status: status })
-    .eq('order_no', id);
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  await loadOrders();
-};
-
-// Do not delete orders yet
-window.removeOrder = function() {
-  alert('Order deletion is disabled for safety.');
-};
-
-// Login session check
-db.auth.onAuthStateChange(async (event, session) => {
-  if (session) {
-    currentUser = session.user;
-
-    document.getElementById('loginBox').style.display = 'none';
-    document.querySelector('header').style.display = '';
-    document.querySelector('nav').style.display = '';
-    document.querySelector('main').style.display = '';
-
-    await loadOrders();
-  } else {
-    currentUser = null;
-    document.getElementById('loginBox').style.display = 'block';
-    document.querySelector('header').style.display = 'none';
-    document.querySelector('nav').style.display = 'none';
-    document.querySelector('main').style.display = 'none';
-  }
-});
-</script>
-<script>
+// Supabase connection: keep the project URL and publishable key as provided.
 const db = window.supabase.createClient(
   'https://tflucnqnnvnyjsfklztz.supabase.co',
   'sb_publishable_MjFzu2wqJTmTaH58f6fQew_yTjT0J4v'
@@ -340,57 +140,92 @@ const db = window.supabase.createClient(
 
 let orders = [];
 let currentUser = null;
+let isSavingOrder = false;
+
+const loginBox = document.getElementById('loginBox');
+const appHeader = document.getElementById('appHeader');
+const appNav = document.getElementById('appNav');
+const appMain = document.getElementById('appMain');
+const loginMessage = document.getElementById('loginMessage');
 
 function showLogin() {
-  document.getElementById('loginBox').style.display = 'block';
-  document.querySelector('header').style.display = 'none';
-  document.querySelector('nav').style.display = 'none';
-  document.querySelector('main').style.display = 'none';
+  loginBox.style.display = 'block';
+  appHeader.style.display = 'none';
+  appNav.style.display = 'none';
+  appMain.style.display = 'none';
 }
 
 function showApp() {
-  document.getElementById('loginBox').style.display = 'none';
-  document.querySelector('header').style.display = '';
-  document.querySelector('nav').style.display = '';
-  document.querySelector('main').style.display = '';
-
-  if (!document.getElementById('logoutBtn')) {
-    const btn = document.createElement('button');
-    btn.id = 'logoutBtn';
-    btn.textContent = 'Logout';
-    btn.style.cssText = 'margin-top:12px;padding:9px;border:0;border-radius:7px;cursor:pointer';
-    btn.onclick = logoutUser;
-    document.querySelector('header').appendChild(btn);
-  }
+  loginBox.style.display = 'none';
+  appHeader.style.display = '';
+  appNav.style.display = '';
+  appMain.style.display = '';
 }
 
-async function loginUser() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const msg = document.getElementById('loginMessage');
+function showPage(id, btn) {
+  document.querySelectorAll('main section').forEach(section => section.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 
-  msg.textContent = 'Please wait...';
+  document.querySelectorAll('nav button').forEach(button => button.classList.remove('active'));
+  if (btn) btn.classList.add('active');
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    msg.textContent = error.message;
-    return;
-  }
-
-  currentUser = data.user;
-  showApp();
-  await loadOrders();
+  if (id === 'orders') render();
 }
 
-async function logoutUser() {
-  await db.auth.signOut();
-  currentUser = null;
-  orders = [];
-  showLogin();
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+
+function render() {
+  const searchBox = document.getElementById('search');
+  const term = (searchBox ? searchBox.value : '').toLowerCase();
+
+  const filtered = orders.filter(order =>
+    `${order.id ?? ''} ${order.customer ?? ''} ${order.phone ?? ''}`.toLowerCase().includes(term)
+  );
+
+  document.getElementById('orderList').innerHTML = filtered.map(order => `
+    <tr>
+      <td>${escapeHTML(order.id)}</td>
+      <td>${escapeHTML(order.customer)}</td>
+      <td>${escapeHTML(order.phone)}</td>
+      <td>${escapeHTML(order.product)}</td>
+      <td>৳${Number(order.total || 0)}</td>
+      <td>৳${Number(order.due || 0)}</td>
+      <td>
+        <select aria-label="Parcel status" onchange="changeStatus('${escapeHTML(order.id)}',this.value)">
+          ${['New Order','Confirmed','Processing','Parcel Sent','Delivered','Returned','Cancelled']
+            .map(status => `<option value="${status}" ${order.status === status ? 'selected' : ''}>${status}</option>`).join('')}
+        </select>
+      </td>
+      <td>—</td>
+    </tr>
+  `).join('');
+}
+
+function updateDashboard() {
+  document.getElementById('total').textContent = orders.length;
+  document.getElementById('delivered').textContent = orders.filter(order => order.status === 'Delivered').length;
+  document.getElementById('pending').textContent = orders.filter(order =>
+    !['Delivered', 'Returned', 'Cancelled'].includes(order.status)
+  ).length;
+  document.getElementById('returned').textContent = orders.filter(order => order.status === 'Returned').length;
+
+  document.getElementById('recent').innerHTML = orders.slice(0, 5).map(order => `
+    <tr>
+      <td>${escapeHTML(order.id)}</td>
+      <td>${escapeHTML(order.customer)}</td>
+      <td>৳${Number(order.total || 0)}</td>
+      <td>${escapeHTML(order.status)}</td>
+    </tr>
+  `).join('');
+
+  const validOrders = orders.filter(order => !['Returned', 'Cancelled'].includes(order.status));
+  document.getElementById('sales').textContent = '৳' + validOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+  document.getElementById('received').textContent = '৳' + validOrders.reduce((sum, order) => sum + Number(order.advance || 0), 0);
+  document.getElementById('due').textContent = '৳' + validOrders.reduce((sum, order) => sum + Number(order.due || 0), 0);
 }
 
 async function loadOrders() {
@@ -400,178 +235,175 @@ async function loadOrders() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    alert('Loading error: ' + error.message);
+    alert('অর্ডার লোড করা যায়নি: ' + error.message);
     return;
   }
 
-  orders = data.map(o => ({
-    id: o.order_no,
-    customer: o.customer_name,
-    phone: o.phone,
-    address: o.address,
-    product: o.product_name,
-    quantity: Number(o.quantity),
-    price: Number(o.product_price),
-    charge: Number(o.delivery_charge),
-    advance: Number(o.advance_payment),
-    total: Number(o.total_amount),
-    due: Number(o.total_amount) - Number(o.advance_payment),
-    status: o.parcel_status,
-    payment: o.payment_status,
-    date: o.created_at
+  orders = (data || []).map(row => ({
+    id: row.order_no,
+    customer: row.customer_name,
+    phone: row.phone,
+    address: row.address,
+    product: row.product_name,
+    quantity: Number(row.quantity || 0),
+    price: Number(row.product_price || 0),
+    charge: Number(row.delivery_charge || 0),
+    advance: Number(row.advance_payment || 0),
+    total: Number(row.total_amount || 0),
+    due: Number(row.total_amount || 0) - Number(row.advance_payment || 0),
+    status: row.parcel_status || 'New Order',
+    payment: row.payment_status || 'Unpaid',
+    date: row.created_at
   }));
 
-  update();
+  updateDashboard();
+  render();
 }
 
-function showPage(id, btn) {
-  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-
-  if (id === 'orders') render();
-}
-
-document.getElementById('orderForm').addEventListener('submit', async function(e) {
-  e.preventDefault();
-
-  const q = Number(document.getElementById('quantity').value);
-  const p = Number(document.getElementById('price').value);
-  const c = Number(document.getElementById('charge').value);
-  const a = Number(document.getElementById('advance').value);
-  const total = q * p + c;
-
-  if (a > total) {
-    alert('Advance cannot exceed total amount');
-    return;
-  }
-
-  const orderNo = 'TS-' + Date.now().toString().slice(-7);
-
-  const { error } = await db.from('orders').insert({
-    order_no: orderNo,
-    customer_name: document.getElementById('customer').value,
-    phone: document.getElementById('phone').value,
-    address: document.getElementById('address').value,
-    product_name: document.getElementById('product').value,
-    quantity: q,
-    product_price: p,
-    delivery_charge: c,
-    advance_payment: a,
-    total_amount: total,
-    payment_status: document.getElementById('payment').value,
-    parcel_status: document.getElementById('status').value
-  });
+async function loginUser(email, password) {
+  loginMessage.textContent = 'লগইন হচ্ছে...';
+  const { error } = await db.auth.signInWithPassword({ email, password });
 
   if (error) {
-    alert('Save error: ' + error.message);
-    return;
+    loginMessage.textContent = error.message;
+  } else {
+    loginMessage.textContent = '';
   }
+}
 
-  this.reset();
-  alert('Order saved successfully!');
-  await loadOrders();
-  showPage('orders', document.querySelectorAll('nav button')[2]);
+document.getElementById('loginForm').addEventListener('submit', async function(event) {
+  event.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  await loginUser(email, password);
 });
 
-function escapeHTML(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-}
+document.getElementById('logoutBtn').addEventListener('click', async function() {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert('Logout error: ' + error.message);
+  }
+});
 
-function render() {
-  const term = (document.getElementById('search')?.value || '').toLowerCase();
+document.getElementById('orderForm').addEventListener('submit', async function(event) {
+  event.preventDefault();
 
-  const filtered = orders.filter(o =>
-    (o.id + o.customer + o.phone).toLowerCase().includes(term)
-  );
+  if (isSavingOrder) return;
+  isSavingOrder = true;
 
-  document.getElementById('orderList').innerHTML = filtered.map(o => `
-    <tr>
-      <td>${escapeHTML(o.id)}</td>
-      <td>${escapeHTML(o.customer)}</td>
-      <td>${escapeHTML(o.phone)}</td>
-      <td>${escapeHTML(o.product)}</td>
-      <td>৳${o.total}</td>
-      <td>৳${o.due}</td>
-      <td>
-        <select onchange="changeStatus('${o.id}',this.value)">
-          ${['New Order','Confirmed','Processing','Parcel Sent','Delivered','Returned','Cancelled']
-            .map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-        </select>
-      </td>
-      <td>—</td>
-    </tr>
-  `).join('');
-}
+  const saveButton = document.getElementById('saveOrderBtn');
+  saveButton.disabled = true;
+  saveButton.textContent = 'Saving...';
 
-async function changeStatus(id, status) {
+  try {
+    const quantity = Number(document.getElementById('quantity').value);
+    const price = Number(document.getElementById('price').value);
+    const charge = Number(document.getElementById('charge').value || 0);
+    const advance = Number(document.getElementById('advance').value || 0);
+    const total = quantity * price + charge;
+
+    if (!Number.isFinite(quantity) || quantity < 1 ||
+        !Number.isFinite(price) || price < 0 ||
+        !Number.isFinite(charge) || charge < 0 ||
+        !Number.isFinite(advance) || advance < 0) {
+      alert('দয়া করে সঠিক সংখ্যা লিখুন।');
+      return;
+    }
+
+    if (advance > total) {
+      alert('Advance cannot exceed total amount');
+      return;
+    }
+
+    const orderNo = 'TS-' + Date.now().toString().slice(-7);
+
+    const orderData = {
+      order_no: orderNo,
+      customer_name: document.getElementById('customer').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      product_name: document.getElementById('product').value.trim(),
+      quantity: quantity,
+      product_price: price,
+      delivery_charge: charge,
+      advance_payment: advance,
+      total_amount: total,
+      payment_status: document.getElementById('payment').value,
+      parcel_status: document.getElementById('status').value
+    };
+
+    const { error } = await db.from('orders').insert(orderData);
+
+    if (error) {
+      alert('অর্ডার সেভ হয়নি: ' + error.message);
+      return;
+    }
+
+    this.reset();
+    document.getElementById('quantity').value = 1;
+    document.getElementById('price').value = 0;
+    document.getElementById('charge').value = 0;
+    document.getElementById('advance').value = 0;
+
+    await loadOrders();
+    alert('অর্ডার সফলভাবে সেভ হয়েছে!');
+    const ordersButton = document.querySelectorAll('#appNav button')[2];
+    showPage('orders', ordersButton);
+  } catch (error) {
+    alert('একটি সমস্যা হয়েছে: ' + error.message);
+  } finally {
+    isSavingOrder = false;
+    saveButton.disabled = false;
+    saveButton.textContent = 'Save Order';
+  }
+});
+
+async function changeStatus(orderNo, status) {
   const { error } = await db
     .from('orders')
     .update({ parcel_status: status })
-    .eq('order_no', id);
+    .eq('order_no', orderNo);
 
   if (error) {
-    alert('Update error: ' + error.message);
+    alert('Status update error: ' + error.message);
     return;
   }
 
   await loadOrders();
 }
 
-function update() {
-  document.getElementById('total').textContent = orders.length;
-  document.getElementById('delivered').textContent =
-    orders.filter(o => o.status === 'Delivered').length;
-  document.getElementById('pending').textContent =
-    orders.filter(o => !['Delivered','Returned','Cancelled'].includes(o.status)).length;
-  document.getElementById('returned').textContent =
-    orders.filter(o => o.status === 'Returned').length;
-
-  document.getElementById('recent').innerHTML = orders.slice(0, 5).map(o =>
-    `<tr>
-      <td>${escapeHTML(o.id)}</td>
-      <td>${escapeHTML(o.customer)}</td>
-      <td>৳${o.total}</td>
-      <td>${escapeHTML(o.status)}</td>
-    </tr>`
-  ).join('');
-
-  const valid = orders.filter(o => !['Returned','Cancelled'].includes(o.status));
-
-  document.getElementById('sales').textContent =
-    '৳' + valid.reduce((a, o) => a + o.total, 0);
-  document.getElementById('received').textContent =
-    '৳' + valid.reduce((a, o) => a + o.advance, 0);
-  document.getElementById('due').textContent =
-    '৳' + valid.reduce((a, o) => a + o.due, 0);
+async function handleSession(session) {
+  if (session) {
+    currentUser = session.user;
+    showApp();
+    await loadOrders();
+  } else {
+    currentUser = null;
+    orders = [];
+    updateDashboard();
+    showLogin();
+  }
 }
 
-async function startApp() {
+// Restore an existing login session when the page opens.
+(async function initializeApp() {
   showLogin();
 
   const { data, error } = await db.auth.getSession();
-
   if (error) {
-    alert(error.message);
+    loginMessage.textContent = error.message;
     return;
   }
 
-  if (data.session) {
-    currentUser = data.session.user;
-    showApp();
-    await loadOrders();
-  }
-}
+  await handleSession(data.session);
+})();
 
-startApp();
+// Keep the screen updated when login or logout happens.
+db.auth.onAuthStateChange((event, session) => {
+  if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+    Promise.resolve().then(() => handleSession(session));
+  }
+});
 </script>
 </body>
 </html>
